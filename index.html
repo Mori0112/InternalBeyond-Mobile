@@ -2192,13 +2192,76 @@ body.ib-gd-show.ib-reduce #topbar,body.ib-gd-show.ib-reduce #dock{-webkit-backdr
 /* Desktop channel only. Keep the native IB composer intact for other conversations. */
 #cc-voice,#cc-edit,#cc-tools,#cc-menu[hidden],#cc-album,#cc-camera{display:none}
 #conv.ib-relay #cv-mic{display:none!important}
-#conv.ib-relay #cv-send{display:flex!important}
-#conv.ib-relay #cv-send:disabled{opacity:.38}
-#conv.ib-relay #cv-send:enabled{color:var(--acc)!important}
-#conv.ib-relay #cc-voice{display:flex;order:0;background:none;border:none;box-shadow:none;width:36px;height:40px;color:var(--tx2)}
-#conv.ib-relay .cv-input #cv-plus{order:3;border:1.5px solid currentColor!important;width:29px;height:29px;margin:5px 4px!important;border-radius:50%}
-html body #conv.ib-relay .cv-input #cv-ta{min-width:0;padding:9px 5px 9px 12px;border-radius:17px 0 0 17px;background:rgba(var(--b1),.09)!important}
-html body #conv.ib-relay .cv-input #cv-kao{margin:0 0 0 -2px!important;height:40px;background:rgba(var(--b1),.09)!important;border-radius:0 17px 17px 0}
+/* The shared native composer stays flat outside the CC view. */
+#cc-field{display:contents}
+html body #conv.ib-relay .cv-input.glass{
+  --cc-size:clamp(44px,11.8vw,50px);
+  --cc-gap:clamp(6px,2vw,10px);
+  --cc-glint:rgba(255,255,255,.93);
+  --cc-rim:rgba(255,255,255,.68);
+  --cc-gleam:rgba(255,255,255,.45);
+  --cc-tint:rgba(248,252,255,.33);
+  --cc-solid:rgba(245,249,253,.9);
+  --cc-shade:rgba(35,55,82,.14);
+  --cc-icon:var(--tx);
+  gap:var(--cc-gap);padding:0;overflow:visible;
+  background:none!important;border:none!important;box-shadow:none!important;
+  border-radius:0;transform:none!important;
+}
+html body.theme-infernal #conv.ib-relay .cv-input.glass{
+  --cc-glint:rgba(255,255,255,.48);
+  --cc-rim:rgba(226,236,252,.22);
+  --cc-gleam:rgba(213,230,255,.13);
+  --cc-tint:rgba(25,32,47,.48);
+  --cc-solid:rgba(30,38,54,.94);
+  --cc-shade:rgba(0,0,0,.36)
+}
+#conv.ib-relay .cv-input.glass::before,#conv.ib-relay .cv-input.glass::after{display:none!important}
+html body #conv.ib-relay .cv-input.glass :is(#cc-voice,#cc-field,#cv-plus,#cv-send){
+  position:relative;box-sizing:border-box;margin:0!important;padding:0;
+  flex:0 0 var(--cc-size);width:var(--cc-size);height:var(--cc-size);
+  display:flex!important;align-items:center;justify-content:center;
+  border-radius:calc(var(--cc-size) / 2);border:1px solid var(--cc-rim)!important;
+  background:radial-gradient(ellipse at 14% 0%,var(--cc-gleam),transparent 57%),
+    linear-gradient(150deg,transparent 49%,var(--cc-gleam) 112%),var(--cc-tint)!important;
+  box-shadow:inset 0 1px 1px var(--cc-glint),inset 0 -1px 2px var(--cc-shade),
+    inset 1px 0 3px var(--cc-gleam),0 3px 10px -3px var(--cc-shade),0 1px 2px var(--cc-shade)!important;
+  -webkit-backdrop-filter:blur(17px) saturate(165%);backdrop-filter:blur(17px) saturate(165%);
+  color:var(--cc-icon);opacity:1;transition:border-color .18s ease,transform .16s ease;
+}
+html body #conv.ib-relay .cv-input.glass #cc-field{
+  order:1;flex:1 1 0%;width:auto;min-width:0;height:auto;min-height:var(--cc-size);align-items:flex-end;
+}
+#conv.ib-relay .cv-input #cc-voice{order:0}
+#conv.ib-relay .cv-input #cv-plus{order:3}
+#conv.ib-relay .cv-input #cv-send{order:4}
+html body #conv.ib-relay .cv-input.glass #cv-ta{
+  min-width:0;min-height:calc(var(--cc-size) - 2px);margin:0;
+  padding:calc((var(--cc-size) - 2px - 1.5em) / 2) 0 calc((var(--cc-size) - 2px - 1.5em) / 2) 15px;
+  background:none!important;box-shadow:none!important;border:0!important;border-radius:inherit;
+}
+html body #conv.ib-relay .cv-input.glass #cv-kao{
+  flex:none;margin:0!important;width:calc(var(--cc-size) - 3px);height:calc(var(--cc-size) - 2px);
+  padding:0 3px 0 0;background:none!important;border:none!important;box-shadow:none!important;color:var(--tx2);
+}
+#conv.ib-relay .cv-input.glass :is(#cc-voice,#cv-plus,#cv-send) svg{width:23px;height:23px;stroke-width:1.7}
+#conv.ib-relay .cv-input.glass #cv-kao svg{width:20px;height:20px}
+#conv.ib-relay .cv-input.glass #cv-send svg{width:21px;height:21px;margin:1px 1px 0 0}
+#conv.ib-relay .cv-input.glass #cv-send:disabled svg{opacity:.43}
+#conv.ib-relay .cv-input.glass #cc-voice svg{opacity:.66}
+html body #conv.ib-relay .cv-input.glass :is(#cv-kao.on,#cv-plus[aria-expanded=true],#cv-send:enabled){color:var(--acc)!important}
+html body #conv.ib-relay .cv-input.glass #cv-send:enabled{--cc-tint:rgba(var(--b1),.24)}
+html body #conv.ib-relay .cv-input.glass #cc-field:focus-within{border-color:var(--cc-glint)!important}
+@media (prefers-reduced-motion:no-preference){
+  html body:not(.ib-reduce) #conv.ib-relay .cv-input.glass button:active{transform:scale(.94)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html body #conv.ib-relay .cv-input.glass :is(#cc-voice,#cc-field,#cv-plus,#cv-send){background:var(--cc-solid)!important}
+}
+@media (prefers-reduced-transparency:reduce){
+  html body #conv.ib-relay .cv-input.glass :is(#cc-voice,#cc-field,#cv-plus,#cv-send){background:var(--cc-solid)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+#conv.ib-relay .cc-reaction{display:inline-flex;align-items:center;justify-content:center;margin-right:2px;font-size:16px;line-height:1.25;padding:2px 6px;background:var(--glass);border-radius:14px;border:1px solid var(--glass-line);box-shadow:0 1px 5px #182a4015}
 #conv.ib-relay #cc-edit:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:5px 16px;font-size:13px;color:var(--tx2)}
 #cc-edit button{padding:4px 12px;font-size:18px;background:none;color:inherit}
 #conv.ib-relay.cc-expanded .cv-input{margin-bottom:6px}
@@ -6529,7 +6592,7 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
   <div class="cv-input glass">
     <button type="button" id="cc-voice" aria-label="语音消息暂未开放" aria-disabled="true" class="cv-mini"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 11q1 1 0 2m3-5q3 4 0 8m3-10q4 6 0 12"/></svg></button>
     <button class="cv-mini" id="cv-plus" aria-label="附件"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <textarea id="cv-ta" rows="1" placeholder="输入消息…"></textarea>
+    <div id="cc-field"><textarea id="cv-ta" rows="1" placeholder="输入消息…"></textarea></div>
     <button class="cv-mini" id="cv-mic" aria-label="语音消息"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="send-btn" id="cv-send" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M20.5 3.5L3.5 10.3l6.8 3.4 3.4 6.8z"/><path d="M20.5 3.5L10.3 13.7"/></svg></button><!-- v360-p：发送键图标换纸飞机 -->
   </div>
@@ -14145,12 +14208,22 @@ const ibChannel=(()=>{
   // Page through durable history, in relay ID order. Only advance after the DB commit.
   async function collect(s,initial=false){
     const n=200;
+    // Reactions update existing IDs. Overlap only at reconnect, or occasionally in polling fallback.
+    const replay=!initial&&(s.replay||(!s.live&&Date.now()-s.lastReplay>=30000));
+    const before=s.cursor;
+    let since=replay?Math.max(0,before-40):before;
+    if(replay){s.replay=false;s.lastReplay=Date.now()}
     for(;;){
-      const rows=(await api(s,'history?since='+s.cursor+'&limit='+n)).messages;
+      const rows=(await api(s,'history?since='+since+'&limit='+n)).messages;
       if(!Array.isArray(rows))throw Error('消息格式不匹配');
       for(const m of rows){
-        check(s);if(posting&&!initial)return;
-        if(!Number.isSafeInteger(m.id)||m.id<=s.cursor)throw Error('消息格式不匹配');
+        check(s);if(posting&&!initial){s.replay=true;return}
+        if(!Number.isSafeInteger(m.id)||m.id<=since)throw Error('消息格式不匹配');
+        since=m.id;
+        if(m.id<=before){
+          if(m.from==='human')await applyReaction(s,m.id,m.meta?.reactions);
+          continue;
+        }
         // The first pairing skips pre-existing Tidal history.
         if(!initial)await save(s,m);
         check(s);
@@ -14172,11 +14245,15 @@ const ibChannel=(()=>{
     s.pending=true;
     try{
       await collect(s);check(s);
+      if(!posting)for(const [rid,reactions] of s.events){
+        await applyReaction(s,rid,reactions);check(s);
+        if(s.events.get(rid)===reactions)s.events.delete(rid);
+      }
       s.fail=0;status('中继已连接');
     }catch(e){
       if(s!==session)return;
       if(e.message==='密钥未通过验证'){stop();status('请重新连接');return}
-      s.fail++;status(showError(e)+'，稍后重试');
+      s.replay=true;s.fail++;status(showError(e)+'，稍后重试');
     }finally{
       s.pending=false;
       if(s===session){schedule(s.again?0:s.fail?Math.min(30000,2000*2**s.fail):s.live?15000:is(_activeCfg)?2500:12000);s.again=false}
@@ -14190,7 +14267,7 @@ const ibChannel=(()=>{
     const key=field.value.trim();field.value='';
     if(!key){error.textContent='请输入连接密钥';return}
     submit.disabled=true;error.textContent='正在核对中继…';
-    const s=session={key,abort:new AbortController(),fail:0};
+    const s=session={key,abort:new AbortController(),fail:0,targets:new Map(),events:new Map(),replay:true,lastReplay:0};
     try{
       await desktop(s);
       const saved=localStorage.getItem(cursorKey);
@@ -14280,6 +14357,11 @@ const ibChannel=(()=>{
     el.classList.add('cc-time');
     el.textContent=new Date(m.timestamp).toTimeString().slice(0,5);
     if(m.role!=='user')return;
+    if(m.ccReaction){
+      const chip=document.createElement('span');chip.className='cc-reaction';
+      chip.textContent=m.ccReaction;chip.title='CC 的回应';
+      el.append(chip);
+    }
     const mark=document.createElement('button');
     const err=m.ccError||(m.ccState==='unknown'?'中继未确认，请先去 Tidal 核对，避免重复发送':'');
     const label=err||(!m.ccState?'中继已收到':m.ccState==='local'?'暂存中，收起键盘后自动提交，或点小飞机':'正在发送');
@@ -14307,9 +14389,27 @@ const ibChannel=(()=>{
     box.querySelector('.empty')?.remove();box.appendChild(el);
     if(near||row.role==='user')pinBottom();
   }
+  // A submitted batch has a single relay ID. Link only the last local bubble.
+  function remember(s,row){
+    if(row.role==='user'&&Number.isSafeInteger(row.relayId))
+      s.targets.set(row.relayId,{key:row.id,emoji:row.ccReaction||''});
+  }
+  function reactionValue(reactions){
+    return typeof reactions?.ai==='string'?reactions.ai.slice(0,64):'';
+  }
+  async function applyReaction(s,rid,reactions){
+    const target=s.targets.get(rid),emoji=reactionValue(reactions);
+    if(!target||target.emoji===emoji)return;
+    const row=await dbGet('chatMessages',target.key);check(s);
+    if(row?.friendId!==id||row.role!=='user'||row.relayId!==rid)return;
+    if(emoji)row.ccReaction=emoji;else delete row.ccReaction;
+    await dbPut('chatMessages',row);check(s);
+    target.emoji=emoji;refresh([row]);
+  }
   async function recover(s){
     const pending=[],seen=[];
     await _dbEachByFriend(id,m=>{
+      remember(s,m);
       if(m.ccState==='local')pending.push(m);
       else if(m.ccState==='sending')pending.push({...m,ccState:'unknown'});
       else if(m.relayId>s.cursor&&m.role==='user')seen.push(m.relayId);
@@ -14448,6 +14548,7 @@ const ibChannel=(()=>{
       if(!Number.isSafeInteger(r.id)||r.id<1)throw Error('消息格式不匹配');
       ack=r.id;receipts.add(ack);
       for(const row of rows){delete row.ccState;row.relayId=ack}
+      remember(s,rows.at(-1));
       await dbPutAll('chatMessages',rows);refresh(rows);
     }catch(e){
       if(ack){refresh(rows);toast('中继已收到，本机状态未保存，请勿重发');return}
@@ -14463,7 +14564,7 @@ const ibChannel=(()=>{
     }finally{posting=false;sync();schedule(0)}
   }
 
-  // SSE only wakes up the cursor reader. The history cursor also covers gaps
+  // SSE queues reaction changes and wakes up the cursor reader. The history cursor also covers gaps
   // after a network change, and the key never travels in a query string.
   async function listen(s){
     if(!s?.ready||s!==session||s.stream||!active()||document.hidden)return;
@@ -14473,13 +14574,15 @@ const ibChannel=(()=>{
         signal:ac.signal,mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error'});
       if(!r.ok||!r.headers.get('content-type')?.includes('text/event-stream'))throw Error();
       const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
-      let line='';s.live=true;schedule(0);
+      let line='';s.live=true;s.replay=true;schedule(0);
       while(!ac.signal.aborted){
         const {value,done}=await reader.read();if(done||s!==session)break;
         const lines=(line+value).split('\n');line=lines.pop();
         for(const l of lines)if(l.startsWith('data:')){
           const event=JSON.parse(l.slice(5));
-          if(event.type==='typing')hint(event.active);
+          if(event.type==='reaction'&&Number.isSafeInteger(Number(event.id))){
+            hint(false);s.events.set(Number(event.id),event.reactions||{});schedule(0);
+          }else if(event.type==='typing')hint(event.active);
           else if(event.id)schedule(0);
         }
       }
@@ -14500,7 +14603,15 @@ const ibChannel=(()=>{
       const mark=line.trim().match(/^(`{3,}|~{3,})/);
       if(mark){if(!fence)fence=mark[1][0];else if(fence===mark[1][0])fence=''}
       if(!fence&&line.trim()==='<split>')out.push('');
-      else out[out.length-1]+=line+'\n';
+      else if(fence||mark||!line.includes('|||'))out[out.length-1]+=line+'\n';
+      else{
+        // Triple bars in inline code are examples, not bubble boundaries.
+        for(const token of line.split(/(`[^`]*`|\|\|\|)/)){
+          if(token==='|||')out.push('');
+          else out[out.length-1]+=token;
+        }
+        out[out.length-1]+='\n';
+      }
     }
     return out.map(x=>x.trim()).filter(Boolean);
   }
@@ -14517,7 +14628,7 @@ const ibChannel=(()=>{
   async function save(s,m){
     const human=m.from==='human';
     if(!human&&(m.from!=='ai'||m.kind!=='reply')||m.meta?.api_session)return;
-    if(human&&receipts.delete(m.id))return;
+    if(human&&receipts.delete(m.id)){await applyReaction(s,m.id,m.meta?.reactions);return}
     const content=String(m.text||'').trim()||(m.meta?.attachments?.length?'[请在 Tidal 查看附件]':'');
     if(!content)return;
     const timestamp=Date.parse(m.ts);
@@ -14529,7 +14640,9 @@ const ibChannel=(()=>{
       timestamp:timestamp+i*2000,role:human?'user':'assistant',content:text,relayId:m.id,
       ...(!human?{senderName:cfgName(s.cfg)}:{})
     }));
+    if(human)rows[0].ccReaction=reactionValue(m.meta?.reactions);
     const old=await dbGet('chatMessages',key);check(s);
+    if(human)remember(s,old||rows[0]);
     if(!old)await dbPutAll('chatMessages',rows).catch(()=>{throw Error('本机保存失败')});
     check(s);
     if(!human)hint(false);
@@ -14596,6 +14709,7 @@ const ibChannel=(()=>{
   function ready(){
     if(!active())return;
     const kao=byId('cv-kao');if(kao)observer.observe(kao,{attributes:true,attributeFilter:['class']});
+    if(session)session.replay=true;
     sync();listen(session);schedule(0);
   }
   document.addEventListener('visibilitychange',()=>{
@@ -40495,7 +40609,7 @@ function kaoPaint(){var tabs=$$('kao-tabs'),grid=$$('kao-grid');if(!tabs||!grid)
   mine.forEach(function(t){put(t,true)});base.forEach(function(t){put(t,false)});
   if(!mine.length&&!base.length)grid.innerHTML='<div class="kao-empty">这一组还是空的，在下面加一枚。</div>';
   requestAnimationFrame(function(){fitKao(grid)});try{if(typeof _cmoKpPop==='function')_cmoKpPop(grid,'kao:'+kao.cat)}catch(e){}_kpNewPop2(grid)}
-function kaoBtn(){var plus=$$('cv-plus');if(!plus||$$('cv-kao'))return;var b=document.createElement('button');b.className='cv-mini';b.id='cv-kao';b.type='button';b.setAttribute('aria-label','颜文字与表情包');b.innerHTML='<svg viewBox="0 0 24 24">'+PAW+'</svg>';plus.insertAdjacentElement('afterend',b);
+function kaoBtn(){var plus=$$('cv-plus');if(!plus||$$('cv-kao'))return;var b=document.createElement('button');b.className='cv-mini';b.id='cv-kao';b.type='button';b.setAttribute('aria-label','颜文字与表情包');b.innerHTML='<svg viewBox="0 0 24 24">'+PAW+'</svg>';$$('cc-field').appendChild(b);
   b.addEventListener('pointerdown',function(e){e.preventDefault()});/* 键盘开着时点它不收键盘 */
   b.addEventListener('click',function(e){e.preventDefault();kpToggle()});
   try{kp.mode=localStorage.getItem('ib_kp_mode')==='stk'?'stk':'kao'}catch(e){}
