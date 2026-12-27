@@ -157,3 +157,20 @@ async function run(){
  console.log('PASS: triple bars, code literals, reaction set/clear/reconnect, SSE, visibility, cancel, syntax, pairing, desktop checks, timer, focus, edits, withdrawal, quotes, split, interrupt, both photo inputs, upload error, manual flush, recovery, pagination, key isolation, no blind retry');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});
+
+// Solo-only navigation: legacy data survives backup but cannot become a chat.
+async function solo(){
+ const preserved=[{id:'group_old',name:'Old'},{id:'from_desktop',name:'Imported'}];
+ const configs=[{id:'cc',provider:'cc',nickname:'CC'},{id:'api',provider:'openai',nickname:'Other'},{id:'group_old'},{id:'from_desktop'},{id:'other_group',provider:'group'},{id:'arch',archived:true}];
+ const m=vm.createContext({dbGetAll:async key=>key==='groups'?preserved:configs,ibChannel:{view(){throw Error('legacy conversation opened')}}});
+ new vm.Script(segment('let _cfgs=[],_archived=[],_legacyGroupIds','function provLabel')+segment('async function openConv(cfg,thread){','async function loadThreads')+';globalThis.solo={loadCfgs,openConv,_legacyGroupCfg,_legacyGroupId,configs:()=>_cfgs.map(c=>c.id),arch:()=>_archived.map(c=>c.id)}').runInContext(m);
+ const s=m.solo;await s.loadCfgs();
+ assert.equal(JSON.stringify(s.configs()),'["cc","api"]');assert.equal(JSON.stringify(s.arch()),'["arch"]');
+ for(const c of configs.slice(2,5)){assert(s._legacyGroupCfg(c));await s.openConv(c)}
+ assert(s._legacyGroupId('group_unknown'));await s.openConv({id:'pseudo',_group:{}});assert.equal(preserved.length,2);
+ assert(!html.includes('id="sheet-group"'));assert(!html.includes('id="sec-chat-grp"'));assert(!html.includes("t:'群聊'"));assert(!html.includes('function genReplyGroup('));assert(!html.includes('function openGroupEdit('));
+ assert.match(html,/if\(currentPage==='chat'&&_sec.chat==='grp'\)_sec.chat='list'/);
+ assert.match(html,/const SYNC_STORES=\[[^\]]*'groups'/);
+ console.log('PASS: solo chat, imported legacy identities, old navigation, no group editor or dispatch, backup compatibility');
+}
+solo().catch(e=>{console.error(e);process.exitCode=1});
