@@ -2188,7 +2188,36 @@ body.ib-gd-show.ib-reduce #topbar,body.ib-gd-show.ib-reduce #dock{-webkit-backdr
 #ib-relay-dialog footer{display:flex;gap:10px;justify-content:end}
 #ib-relay-dialog button{background:#e9eef5;color:#283e57}
 #ib-relay-dialog [type=submit]{background:#31547e;color:white}
-#ib-relay-dialog [hidden],#ib-relay-bar[hidden],#conv.ib-relay #cv-plus,#conv.ib-relay #cv-mic{display:none!important}
+#ib-relay-dialog [hidden],#ib-relay-bar[hidden]{display:none!important}
+/* Desktop channel only. Keep the native IB composer intact for other conversations. */
+#cc-voice,#cc-edit,#cc-tools,#cc-menu[hidden],#cc-album,#cc-camera{display:none}
+#conv.ib-relay #cv-mic{display:none!important}
+#conv.ib-relay #cv-send{display:flex!important}
+#conv.ib-relay #cv-send:disabled{opacity:.38}
+#conv.ib-relay #cv-send:enabled{color:var(--acc)!important}
+#conv.ib-relay #cc-voice{display:flex;order:0;background:none;border:none;box-shadow:none;width:36px;height:40px;color:var(--tx2)}
+#conv.ib-relay .cv-input #cv-plus{order:3;border:1.5px solid currentColor!important;width:29px;height:29px;margin:5px 4px!important;border-radius:50%}
+html body #conv.ib-relay .cv-input #cv-ta{min-width:0;padding:9px 5px 9px 12px;border-radius:17px 0 0 17px;background:rgba(var(--b1),.09)!important}
+html body #conv.ib-relay .cv-input #cv-kao{margin:0 0 0 -2px!important;height:40px;background:rgba(var(--b1),.09)!important;border-radius:0 17px 17px 0}
+#conv.ib-relay #cc-edit:not([hidden]){display:flex;align-items:center;justify-content:space-between;padding:5px 16px;font-size:13px;color:var(--tx2)}
+#cc-edit button{padding:4px 12px;font-size:18px;background:none;color:inherit}
+#conv.ib-relay.cc-expanded .cv-input{margin-bottom:6px}
+#conv.ib-relay #cc-tools:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);flex:none;margin:0 10px calc(var(--sab) + 8px);border-radius:24px;padding:15px 5px 13px}
+#cc-tools button,#cc-menu button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;font-size:13px}
+#cc-tools button[aria-disabled=true]{opacity:.55}
+#cc-tools svg,#cc-menu svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+#cc-tools svg{box-sizing:content-box;width:25px;height:25px;padding:13px;border-radius:16px;background:rgba(var(--b1),.12)}
+#cc-menu{position:fixed;z-index:2147483000;display:flex;padding:5px;border-radius:14px;box-shadow:0 6px 24px #0003;background:#2d3036;color:white;touch-action:manipulation}
+#cc-menu:after{content:"";position:absolute;left:var(--tip);bottom:-5px;width:11px;height:11px;transform:rotate(45deg);background:inherit}
+#cc-menu.below:after{top:-5px;bottom:auto}
+#cc-menu button{width:min(62px,21vw);padding:9px 0;border-radius:11px}
+#cc-menu button:active,#cc-tools button:active{background:#8883}
+#conv.ib-relay .m-time.cc-time{display:flex!important;visibility:visible;gap:5px;font-variant-numeric:tabular-nums}
+.cc-mark{border:0;background:none;color:var(--acc);font-size:13px;letter-spacing:-2px;padding:1px 3px;line-height:1}
+.cc-mark.warn{color:#bc3535;font-weight:bold;letter-spacing:normal;font-size:12px;padding:4px 6px}
+#conv.ib-relay .m-col{-webkit-touch-callout:none}
+#ib-relay-bar[data-typing="yes"]{color:var(--acc)}
+
 #ib-relay-start{margin:8px 0 12px}
 #ib-relay-bar{font:inherit;font-size:12px;flex:none;padding:7px;text-align:center;background:#879fb31a;color:inherit;border:0}
 </style>
@@ -6495,12 +6524,21 @@ self.addEventListener(&#x27;fetch&#x27;,function(e){
   <button type="button" class="fw-pill" id="fw-pill-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>选择到这里</span></button><button type="button" class="fw-pill" id="fw-pill-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>选择到这里</span></button><!-- 手机端 v752：选择到这里 -->
   <div id="cv-attach-strip"></div>
   <div id="cv-quote-bar"><span class="q-t" id="cv-quote-t"></span><span class="q-x" id="cv-quote-x">✕</span></div>
+  <div id="cc-edit" hidden>正在修改消息<button type="button" id="cc-cancel" aria-label="取消修改">×</button></div>
   <div id="cv-fwd-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span class="q-t" id="cv-fwd-t"></span><span class="q-x" id="cv-fwd-x">✕</span></div><!-- 手机端 v752：挂在输入框上的转发记录 -->
   <div class="cv-input glass">
+    <button type="button" id="cc-voice" aria-label="语音消息暂未开放" aria-disabled="true" class="cv-mini"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 11q1 1 0 2m3-5q3 4 0 8m3-10q4 6 0 12"/></svg></button>
     <button class="cv-mini" id="cv-plus" aria-label="附件"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <textarea id="cv-ta" rows="1" placeholder="输入消息…"></textarea>
     <button class="cv-mini" id="cv-mic" aria-label="语音消息"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="send-btn" id="cv-send" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M20.5 3.5L3.5 10.3l6.8 3.4 3.4 6.8z"/><path d="M20.5 3.5L10.3 13.7"/></svg></button><!-- v360-p：发送键图标换纸飞机 -->
+  </div>
+  <div id="cc-tools" class="glass" hidden>
+    <button type="button" id="cc-pick"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg>相册</button>
+    <button type="button" id="cc-take"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>拍摄</button>
+    <button type="button" id="cc-call" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M4 3h4l2 5-3 2q2 5 7 7l2-3 5 2v4C12 24 0 12 4 3Z"/></svg>语音通话</button>
+    <input type="file" id="cc-album" accept="image/*" multiple>
+    <input type="file" id="cc-camera" accept="image/*" capture="environment">
   </div>
   <div id="cv-hbar" class="glass"><!-- v345-p：跳到某天看历史时输入区换成这一条：左边是跳到的日子（点了回日历），右边回到最新 --><button type="button" class="cvh-day" id="cvh-day"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="cvh-t"></span></button><button type="button" class="cvh-go" id="cvh-go">回到最新<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
   <div id="cv-selbar" class="glass">
@@ -10466,6 +10504,7 @@ async function openConv(cfg,thread){
   try{_cvModelPickClose()}catch(e){}_activeCfg=cfg;_activeThread=thread||null;_msgs=[];_before=null;_more=false;_cvHistSet(false);_cvAfter=null;_cvMoreAfter=false;/* v345-p：回到平常窗口 */
   try{if(cfg&&String(cfg.id||'').indexOf('group_')!==0&&!thread)localStorage.setItem('ib_hb_lastconv',cfg.id)}catch(e){}/* v115-m：Presence 全应用触发的目标记账 */
   setSelMode(false);setQuote(null);try{_fwdSetM(null)}catch(e){}
+  if(ibChannel.is(cfg))ibChannel.enter();
   convEl('cv-name').textContent=_activeThread?(cfgName(cfg)+' · '+_activeThread.name):cfgName(cfg);
   setConvSub(cfg);/* v63-m t7：群聊头部改用电脑端成员标签 */
   convEl('cv-msgs').innerHTML=((typeof _pinSettleMode==='function'&&_pinSettleMode())?'<div class="cv-skel"><i></i><i class="r"></i><i></i></div>':'<div class="empty">载入中…</div>');
@@ -10488,6 +10527,7 @@ async function openConv(cfg,thread){
   }catch(e){}
   drawConv();
   _syncSendMirror();
+  if(ibChannel.is(cfg))ibChannel.ready();
   if(!cfg._group){const _tid0=_activeThread?_activeThread.id:null;setTimeout(()=>{const _go=()=>{if(!_activeCfg||_activeCfg.id!==cfg.id)return;maybeSummarizeM(cfg,_tid0).catch(()=>{})};if(window.requestIdleCallback)requestIdleCallback(_go,{timeout:2500});else _go()},1500)};/* v327-p：延迟摘要记开工时的频道、核对会话，切窗不串 */
 }
 async function loadThreadsBar(cfg){
@@ -11838,7 +11878,7 @@ function buildMsgEl(m,prev,opt){/* v327-p：opt.noPress＝不挂长按菜单（�
   if(!isUser&&d._sndOp&&window.IBSerenade){try{const _sc9=IBSerenade.cardEl(m,d._sndOp);if(_sc9){const _sy9=IBSerenade.sayEl?IBSerenade.sayEl(m,_sc9):null;if(_sy9){_col.appendChild(_sy9);if(!(opt&&opt.noPress))pressable(_sy9,()=>msgActions(m,d))}_col.appendChild(_sc9);if(!(opt&&opt.noPress))pressable(_sc9,()=>msgActions(m,d))}}catch(e){}}
   if(!isUser&&Array.isArray(m.ibPays)&&m.ibPays.length){m.ibPays.forEach(function(_pr,_pi){try{_col.appendChild(_prCardM(m,_pi))}catch(e){}})}/* v97-m 任务7 */
   if(!isUser&&Array.isArray(m.memPics)&&m.memPics.length&&window._ibImgMemM&&window._ibImgMemM.picsEl){try{const _mq9=window._ibImgMemM.picsEl(m);if(_mq9){_col.appendChild(_mq9);if(!(opt&&opt.noPress))pressable(_mq9,()=>msgActions(m,d))}}catch(e){}}/* v397-p：想起带照片的记忆时，照片挂在 TA 这条回复下面（只显示） */
-  if(!_isGrp){const _tm=document.createElement('div');_tm.className='m-time';_tm.textContent=_msgWhenM(m.timestamp);_col.appendChild(_tm);if(!isUser){try{_memCloudM(m,_tm,_col)}catch(e){}}try{_ibAltRowM(m,_tm,isUser)}catch(e){}}
+  if(!_isGrp){const _tm=document.createElement('div');_tm.className='m-time';if(ibChannel.is(_activeCfg))ibChannel.paint(m,_tm);else _tm.textContent=_msgWhenM(m.timestamp);_col.appendChild(_tm);if(!isUser){try{_memCloudM(m,_tm,_col)}catch(e){}}try{_ibAltRowM(m,_tm,isUser)}catch(e){}}
   else if(!isUser&&m.memHit){const _tg=document.createElement('div');_tg.className='m-time m-gbonly';_col.appendChild(_tg);try{_memCloudM(m,_tg,_col)}catch(e){}if(!_tg.childNodes.length)_tg.remove()}if(_isGrp){try{_ibAltGrpM(m,_col,isUser)}catch(e){}}/* v327-p 33 收尾：群聊没有逐条时间，想起了记忆的成员回复下面单独一行 Gazing Back（点开同 1 对 1） *//* v327-p：TA 回复的时间后面挂云朵（这一轮给 TA 的记忆条数），点时间行在下方展开清单 *//* v62-m t8：群聊照电脑端不逐条标时 */
   try{if(d.children.length===1&&d.firstElementChild===txt&&!txt.childElementCount&&!String(txt.textContent||'').trim()&&!d.classList.contains('ibcl-host')&&!d.classList.contains('vm-only')&&!d._vbWrap)d.classList.add('m-empty');else if(d.classList.contains('m-snap')&&_col.querySelector('.m-imgs,.m-stack'))d.classList.add('m-empty')}catch(e){}/* v327-p：只剩一个空正文框才藏（确认按钮、引用等还在时不藏） *//* v327-p：图和表情包挪走后空了的气泡藏起 */
   if(_vmStack){try{_ibBfObs(_vmStack)}catch(e){}}/* 手机端 v767：语音条胶囊也进毛玻璃视窗门控（同气泡） */
@@ -11983,6 +12023,7 @@ async function loadEarlier(){
   ensureSealLine();
 }
 function msgActions(m,el){
+  if(ibChannel.is(_activeCfg))return ibChannel.actions(m,el);
   if(!m.id)return;
   if(_selMode)return;
   openMsgInfo(m,el);
@@ -14013,7 +14054,7 @@ try{(function(){var sd=document.getElementById('cv-send'),t9=document.getElement
     try{var ap=document.getElementById('at-pop');if(ap)ap.classList.remove('show')}catch(e){}});
 })()}catch(e){}
 var _sendBusyM={};/* 手机端 v887：sendMsg 正在存她这一条（按对话） */
-/* Modified IB Mobile · optional Tidal desktop channel, text only.
+/* Modified IB Mobile · optional Tidal desktop channel, queued messages and pictures.
    The single Relay inbox is authoritative. Do not put its secret in an IB config. */
 const ibChannel=(()=>{
   const id='ib_tidal_desktop', cursorKey='ib.tidal.since.v1';
@@ -14022,7 +14063,7 @@ const ibChannel=(()=>{
   const dlg=document.createElement('dialog');
   dlg.id='ib-relay-dialog';
   dlg.innerHTML='<form autocomplete="off"><h3>连接 Claude Code</h3>'+
-    '<p>与 Tidal 共用同一段对话。首次连接从现在开始同步文字，之后重新连接会补收消息。聊天记录保存在本机和中继。</p>'+
+    '<p>与 Tidal 共用同一段对话。首次连接从现在开始同步消息，之后重新连接会补收消息。聊天记录保存在本机和中继。</p>'+
     '<label>中继地址<output></output></label>'+
     '<label>连接密钥<input type="password" autocomplete="off" placeholder="Tidal 连接密钥" spellcheck="false"></label>'+
     '<p>仅本页有效。重新加载后需再次输入。请先核对域名，在电脑确认 CC 登录的是订阅账号。</p>'+
@@ -14034,18 +14075,26 @@ const ibChannel=(()=>{
   const allowed=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
   dlg.querySelector('output').textContent=location.origin+'/relay/';
   let session=null,timer,posting=false;
+  let waiting=[],displayTimer,hintTimer,remoteTyping=false,noteText='';
   const bar=byId('ib-relay-bar'), start=byId('ib-relay-start');
   function status(note){
-    bar.textContent='CC · '+note+'  ›';
+    noteText=note;
+    const typing=note==='中继已连接'&&(waiting.length||remoteTyping);
+    bar.dataset.typing=typing?'yes':'no';
+    bar.textContent='CC · '+(typing?'正在输入……':note)+'  ›';
     start.textContent=session?.ready?'CC 连接设置':'连接 Claude Code';
   }
   function view(cfg){
+    if(is(_activeCfg))leave()
     bar.hidden=!is(cfg);
     byId('conv').classList.toggle('ib-relay',is(cfg));
   }
   function stop(){
     clearTimeout(timer);
-    if(session){session.key='';session.abort.abort()}
+    if(session){
+      session.stream?.abort();session.key='';session.abort.abort();
+      clearTimeout(alarm);armed=false;hint(false);finishDisplay(active());
+    }
     session=null;
     status('未连接，点击连接');
   }
@@ -14063,7 +14112,7 @@ const ibChannel=(()=>{
   start.onclick=bar.onclick=settings;
   dlg.querySelector('[data-close]').onclick=()=>dlg.close();
   off.onclick=()=>{stop();dlg.close()};
-  dlg.onclose=()=>{field.value='';if(session&&!session.ready)stop()};
+  dlg.onclose=()=>{field.value='';if(session&&!session.ready)stop();sync()};
   function check(s){if(s!==session)throw Error('已断开')}
   async function api(s,path,body){
     check(s);
@@ -14072,13 +14121,16 @@ const ibChannel=(()=>{
     const timeout=setTimeout(cancel,15000);
     try{
       const headers={Authorization:'Bearer '+s.key};
-      if(body)headers['Content-Type']='application/json';
+      const raw=body instanceof Blob;
+      if(body)headers['Content-Type']=raw?body.type:'application/json';
       const r=await fetch('/relay/app/'+path,{headers,method:body?'POST':'GET',
-        body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',
+        body:raw?body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',
         redirect:'error',mode:'same-origin',signal:ac.signal});
       check(s);
-      if(r.status===401||r.status===403)throw Error('密钥未通过验证');
-      if(!r.ok)throw Error('中继请求失败（'+r.status+'）');
+      if(!r.ok){
+        const e=Error([401,403].includes(r.status)?'密钥未通过验证':'中继请求失败（'+r.status+'）');
+        e.rejected=[400,401,403,404,413,422].includes(r.status);throw e;
+      }
       if(!(r.headers.get('content-type')||'').includes('application/json'))throw Error('请检查中继路径');
       const data=await r.json();
       check(s);return data;
@@ -14090,30 +14142,6 @@ const ibChannel=(()=>{
   function showError(e){
     return /^(密钥未通过验证|请先在 Tidal|请检查中继|中继请求失败|消息格式|本机保存)/.test(e.message)?e.message:'连接失败，请检查网络和中继';
   }
-  async function save(s,m){
-    const human=m.from==='human';
-    if(!human&&(m.from!=='ai'||m.kind!=='reply'))return;
-    if(m.meta?.api_session)return;
-    const content=String(m.text||'').trim()||(m.meta?.attachments?.length?'[请在 Tidal 查看附件]':'');
-    if(!content)return;
-    const timestamp=Date.parse(m.ts);
-    if(!Number.isFinite(timestamp))throw Error('消息格式不匹配');
-    const row={id:'msg_'+timestamp+'_cc_'+String(m.id).padStart(16,'0'),friendId:id,
-      timestamp,role:human?'user':'assistant',content,relayId:m.id};
-    if(!human)row.senderName=cfgName(s.cfg);
-    const old=await dbGet('chatMessages',row.id);
-    check(s);
-    if(!old)await dbPut('chatMessages',row).catch(()=>{throw Error('本机保存失败')});
-    check(s);
-    if(is(_activeCfg)&&!_activeThread&&!_cvHist&&document.body.classList.contains('on-conv')){
-      if(_msgs.some(v=>v.id===row.id))return;
-      const box=convEl('cv-msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<100;
-      const v=old||row,el=buildMsgEl(v,_msgs.at(-1));
-      _msgs.push(v);
-      box.querySelector('.empty')?.remove();box.appendChild(el);
-      if(near||human)pinBottom();
-    }else _friendsBump();
-  }
   // Page through durable history, in relay ID order. Only advance after the DB commit.
   async function collect(s,initial=false){
     const n=200;
@@ -14121,7 +14149,7 @@ const ibChannel=(()=>{
       const rows=(await api(s,'history?since='+s.cursor+'&limit='+n)).messages;
       if(!Array.isArray(rows))throw Error('消息格式不匹配');
       for(const m of rows){
-        check(s);
+        check(s);if(posting&&!initial)return;
         if(!Number.isSafeInteger(m.id)||m.id<=s.cursor)throw Error('消息格式不匹配');
         // The first pairing skips pre-existing Tidal history.
         if(!initial)await save(s,m);
@@ -14139,6 +14167,7 @@ const ibChannel=(()=>{
   }
   async function poll(s){
     if(!s?.ready||s!==session)return;
+    if(posting){schedule(1000);return}
     if(s.pending){s.again=true;return}
     s.pending=true;
     try{
@@ -14150,12 +14179,13 @@ const ibChannel=(()=>{
       s.fail++;status(showError(e)+'，稍后重试');
     }finally{
       s.pending=false;
-      if(s===session){schedule(s.again?0:s.fail?Math.min(30000,2000*2**s.fail):is(_activeCfg)?2500:12000);s.again=false}
+      if(s===session){schedule(s.again?0:s.fail?Math.min(30000,2000*2**s.fail):s.live?15000:is(_activeCfg)?2500:12000);s.again=false}
     }
   }
   for(const event of ['online','pageshow','visibilitychange'])window.addEventListener(event,()=>schedule(0));
   dlg.querySelector('form').onsubmit=async ev=>{
     ev.preventDefault();
+    if(posting||busy){error.textContent='请稍后再连接';return}
     if(!allowed||submit.disabled||session)return;
     const key=field.value.trim();field.value='';
     if(!key){error.textContent='请输入连接密钥';return}
@@ -14170,6 +14200,7 @@ const ibChannel=(()=>{
       if(saved===null)await collect(s,true);
       check(s);await dbPut('apiConfigs',s.cfg);check(s);
       await loadCfgs();check(s);
+      await recover(s);check(s);
       s.ready=true;status('中继已连接');dlg.close();
       _sec.chat='list';navTo('chat');await openConv(s.cfg);
       schedule(0);
@@ -14177,31 +14208,401 @@ const ibChannel=(()=>{
       if(session===s){stop();error.textContent=showError(e)}
     }finally{submit.disabled=false}
   };
-  async function send(){
-    if(posting)return;
-    const s=session;
-    if(!s?.ready)return settings();
-    if(_activeThread||_pendImgs.length||_pendFiles.length||_quote||_pendLink||window._ibPendStk||window._ibFwdPend||window._ibSndPend){
-      toast('CC 试用版仅支持主对话纯文字，请先取消引用或附件');return;
-    }
-    const raw=ta.value,t=raw.trim(),seq=_convSeq;
-    if(!t)return;
-    posting=true;let sent=false;
-    try{
-      await desktop(s);check(s);
-      sent=true;
-      const r=await api(s,'send',{text:t});
-      if(!Number.isSafeInteger(r.id))throw Error('消息格式不匹配');
-      if(_convSeq===seq&&ta.value===raw){ta.value='';autoGrow();_cvBtnModeM()}
-      schedule(0);
-    }catch(e){
-      if(s===session){
-        if(e.message==='密钥未通过验证')stop();
-        toast(sent?'发送结果未确认，先查聊天记录，勿重复发送':showError(e));
-      }
-    }finally{posting=false}
+  // Local bubbles are durable. Only a new action arms a recovered batch.
+  const menu=document.createElement('div'),tools=byId('cc-tools'),editBar=byId('cc-edit');
+  menu.id='cc-menu';menu.hidden=true;menu.setAttribute('role','toolbar');document.body.append(menu);
+  const plane=byId('cv-send'),plus=byId('cv-plus');
+  let queue=[],editing=null,stash=null,busy=false,reading=false,held=false,armed=false;
+  let last=0,alarm,deadline=0,composing=false,draft=null,otherDraft=null;
+  const receipts=new Set();
+  function active(){return is(_activeCfg)&&!_activeThread&&!_cvHist&&document.body.classList.contains('on-conv')}
+  function files(){return _pendImgs.length||window._ibPendStk}
+  function blocked(){return _pendFiles.length||_pendLink||window._ibFwdPend||window._ibSndPend}
+  function idle(){
+    return active()&&!document.hidden&&session?.ready&&!posting&&!busy&&!reading&&!held&&
+      !editing&&!composing&&!ta.value.trim()&&!files()&&!blocked()&&!_quote&&
+      document.activeElement!==ta&&menu.hidden&&tools.hidden&&!dlg.open&&
+      !byId('cv-kao')?.classList.contains('on');
   }
-  return {is,view,settings,send};
+  function sync(){
+    clearTimeout(alarm);
+    if(!active())return;
+    const has=!!(ta.value.trim()||files());
+    plane.disabled=!!(busy||reading||(!has&&(editing||!queue.length||posting||document.activeElement===ta)));
+    plane.setAttribute('aria-label',editing?'保存修改':has?'发送这条消息':queue.length?'立即提交整批消息':'发送');
+    if(armed&&queue.length&&idle()){
+      alarm=setTimeout(()=>{if(armed&&idle())flush()},Math.max(0,deadline-Date.now()));
+    }
+  }
+  function arm(){armed=true;deadline=Date.now()+5000;sync()}
+  function drawer(open){
+    tools.hidden=!open;
+    byId('conv').classList.toggle('cc-expanded',open);
+    plus.setAttribute('aria-expanded',String(open));sync();
+  }
+  function clearInput(){
+    ta.value='';_pendImgs=[];window._ibPendStk=null;setQuote(null);autoGrow();drawAttach();
+  }
+  function restore(){
+    if(!editing)return;
+    editing=null;editBar.hidden=true;
+    fill(stash);stash=null;
+  }
+  function cancelEdit(){
+    if(!editing||busy)return;
+    clearInput();restore();sync();
+  }
+  function snapshot(){
+    return {text:ta.value,images:_pendImgs,sticker:window._ibPendStk,quote:_quote};
+  }
+  function fill(d){
+    if(!d)return;
+    ta.value=d.text;_pendImgs=d.images;window._ibPendStk=d.sticker;
+    if(d.quote){
+      _quote=d.quote;byId('cv-quote-t').textContent=_quote.name+'：'+_quote.text;
+      byId('cv-quote-bar').classList.add('show');
+    }
+    autoGrow();drawAttach();
+  }
+  function enter(){
+    otherDraft=snapshot();clearInput();fill(draft);draft=null;
+  }
+  function leave(){
+    clearTimeout(alarm);held=false;composing=false;menu.hidden=true;
+    if(editing){clearInput();restore()}
+    draft=snapshot();clearInput();fill(otherDraft);otherDraft=null;
+    finishDisplay(false);
+    tools.hidden=true;byId('conv').classList.remove('cc-expanded');
+    plane.disabled=false;plane.setAttribute('aria-label','发送');plus.removeAttribute('aria-expanded');
+    if(session?.stream)session.stream.abort();
+  }
+  function paint(m,el){
+    el.classList.add('cc-time');
+    el.textContent=new Date(m.timestamp).toTimeString().slice(0,5);
+    if(m.role!=='user')return;
+    const mark=document.createElement('button');
+    const err=m.ccError||(m.ccState==='unknown'?'中继未确认，请先去 Tidal 核对，避免重复发送':'');
+    const label=err||(!m.ccState?'中继已收到':m.ccState==='local'?'暂存中，收起键盘后自动提交，或点小飞机':'正在发送');
+    mark.type='button';mark.className='cc-mark'+(err?' warn':'');
+    mark.textContent=err?'! '+(m.ccState==='local'?'未发送':'待核对'):m.ccState?'◷':'✓✓';
+    mark.setAttribute('aria-label',label);mark.title=label;
+    mark.onclick=e=>{e.stopPropagation();toast(label)};
+    el.append(mark);
+  }
+  function refresh(rows){
+    if(!active())return;
+    for(const row of rows){
+      const i=_msgs.findIndex(v=>v.id===row.id);
+      if(i<0)continue;
+      _msgs[i]=row;
+      const el=byId('cv-msgs').querySelector('.m[data-id="'+row.id+'"]')?.closest('.mrow')?.querySelector('.cc-time');
+      if(el)paint(row,el);
+    }
+  }
+  function append(row){
+    if(!active()){_friendsBump();return}
+    if(_msgs.some(v=>v.id===row.id))return;
+    const box=convEl('cv-msgs'),near=box.scrollHeight-box.scrollTop-box.clientHeight<100;
+    const el=buildMsgEl(row,_msgs.at(-1));_msgs.push(row);
+    box.querySelector('.empty')?.remove();box.appendChild(el);
+    if(near||row.role==='user')pinBottom();
+  }
+  async function recover(s){
+    const pending=[],seen=[];
+    await _dbEachByFriend(id,m=>{
+      if(m.ccState==='local')pending.push(m);
+      else if(m.ccState==='sending')pending.push({...m,ccState:'unknown'});
+      else if(m.relayId>s.cursor&&m.role==='user')seen.push(m.relayId);
+    });
+    check(s);
+    receipts.clear();seen.forEach(v=>receipts.add(v));
+    queue=pending.filter(m=>m.ccState==='local');armed=false;
+    const interrupted=pending.filter(m=>m.ccState==='unknown');
+    if(interrupted.length)await dbPutAll('chatMessages',interrupted);
+    if(queue.length)toast('有暂存消息，请检查后点小飞机提交');
+  }
+  function closeMenu(){menu.hidden=true;sync()}
+  const icons={
+    '复制':'M9 9h11v12H9zM15 6V3H4v12h2',
+    '修改':'m4 16 12-12 4 4-12 12-5 1zM14 6l4 4M13 21h8',
+    '撤回':'m10 5-7 6 7 6M4 11h9q8 0 8 9',
+    '引用':'M4 5h16v12H10l-5 4v-4H4zM8 9h8M8 13h5'
+  };
+  function actions(m,el){
+    if(!is(_activeCfg)||busy)return;
+    const local=queue.find(v=>v.id===m.id);
+    menu.innerHTML='';
+    function item(name,fn){
+      const b=document.createElement('button');b.type='button';
+      b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[name]+'"/></svg>'+name;
+      b.onclick=()=>{menu.hidden=true;fn();sync()};menu.append(b);
+    }
+    item('复制',()=>copyText(m.content||'[图片]'));
+    if(local&&!editing&&active()&&session?.ready){
+      item('修改',()=>edit(local));
+      item('撤回',()=>withdraw(local));
+    }
+    item('引用',()=>{setQuote(m.content?m:{...m,content:'[图片]'});_quote.ccSource=m.id;ta.focus()});
+    menu.hidden=false;clearTimeout(alarm);
+    const box=el.closest('.m-col')||el,r=box.getBoundingClientRect();
+    const vp=window.visualViewport,w=menu.offsetWidth,h=menu.offsetHeight;
+    const left=vp?.offsetLeft||0,top=vp?.offsetTop||0;
+    const mid=(r.left+r.right)/2,x=Math.max(left+8,Math.min(mid-w/2,left+(vp?.width||innerWidth)-w-8));
+    const below=r.top-h-12<top+4;
+    menu.classList.toggle('below',below);
+    menu.style.left=x+'px';menu.style.top=Math.max(top+5,Math.min(below?r.bottom+10:r.top-h-10,top+(vp?.height||innerHeight)-h-5))+'px';
+    menu.style.setProperty('--tip',Math.max(15,Math.min(mid-x-5,w-25))+'px');
+  }
+  function edit(m){
+    if(!queue.includes(m)||editing||busy||blocked()||reading)return;
+    stash=snapshot();
+    editing=m;editBar.hidden=false;clearInput();
+    ta.value=m.content;_pendImgs=(m.images||[]).map(im=>im.dataUrl);
+    if(m.quote){_quote=m.quote;byId('cv-quote-t').textContent=m.quote.name+'：'+m.quote.text;byId('cv-quote-bar').classList.add('show')}
+    drawer(false);drawAttach();autoGrow();ta.focus();sync();
+  }
+  function requote(m,source,text){
+    if(m.quote?.ccSource!==source)return m;
+    return {...m,quote:text?{...m.quote,text:text.slice(0,120)}:null};
+  }
+  async function replace(old,row){
+    const related=queue.filter(v=>v!==old&&v.quote?.ccSource===old.id);
+    const t=row?(row.content||'[图片]'):'';
+    const changed=related.map(v=>requote(v,old.id,t));
+    if(row)changed.push(row);
+    if(changed.length)await dbPutAll('chatMessages',changed);
+    if(!row)await dbDelete('chatMessages',old.id);
+    const update=v=>changed.find(a=>a.id===v.id)||v;
+    queue=queue.filter(v=>row||v!==old).map(update);
+    if(active()){
+      _msgs=_msgs.filter(v=>row||v.id!==old.id).map(update);
+      if(_quote?.ccSource===old.id)setQuote(null);
+      if(stash?.quote?.ccSource===old.id)stash.quote=requote(stash,old.id,t).quote;
+      drawConv();
+    }
+  }
+  async function withdraw(m){
+    if(!queue.includes(m)||busy||editing)return;
+    busy=true;
+    try{await replace(m,null);if(!queue.length)armed=false}
+    catch{toast('本机撤回失败，请重试');armed=false}
+    finally{busy=false;sync()}
+  }
+  async function send(){
+    if(busy||reading||composing)return;
+    if(!session?.ready)return settings();
+    if(!active()||blocked())return toast('请在 CC 主对话中发送文字或图片');
+    const content=ta.value.trim(),pics=_pendImgs.slice(),old=editing;
+    if(window._ibPendStk)pics.push(window._ibPendStk.dataUrl);
+    if(!content&&!pics.length){if(idle())await flush();return}
+    if(pics.some(u=>!/^data:image\/(?:jpeg|png|gif|webp);base64,/i.test(u)))return toast('请重新选择普通图片');
+    busy=true;clearTimeout(alarm);
+    const seq=_convSeq,raw=ta.value;
+    const now=last=Math.max(last+1,Date.now());
+    const row={...old,id:old?.id||'msg_'+now+'_cc_local_'+crypto.randomUUID(),friendId:id,role:'user',
+      timestamp:old?.timestamp||now,content,images:pics.map(dataUrl=>({dataUrl})),quote:_quote?{..._quote}:null,ccState:'local',ccError:''};
+    try{
+      if(old)await replace(old,row);
+      else{await dbPut('chatMessages',row);queue.push(row);append(row)}
+      if(seq===_convSeq&&active()){
+        const more=ta.value===raw?'':ta.value;
+        clearInput();restore();if(more&&!old){ta.value=more;autoGrow()}
+        drawer(false);arm();
+      }
+    }catch{armed=false;toast('本机保存失败，请检查存储空间')}
+    finally{busy=false;sync()}
+  }
+  function payload(rows){
+    let n=0;
+    return rows.map(m=>{
+      const q=m.quote?'「引用 '+m.quote.name+'：'+m.quote.text+'」\n':'';
+      return q+[...(m.images||[]).map(()=>'[图片'+(++n)+']'),m.content].filter(Boolean).join('\n');
+    }).join('\n\n');
+  }
+  async function upload(s,url,n){
+    const [head,bytes]=url.split(','),type=head.slice(5,-7).toLowerCase();
+    const blob=new Blob([Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))],{type});
+    const up=await api(s,'upload?name=photo-'+n+'.'+type.split('/')[1],blob);
+    if(!up?.url||up.kind!=='image')throw Error('消息格式不匹配');
+    return up;
+  }
+  async function flush(){
+    if(!idle()||!queue.length)return;
+    const s=session,batch=queue.splice(0);
+    posting=true;armed=false;clearTimeout(alarm);sync();
+    const rows=batch.map(m=>({...m,ccState:'sending',ccError:''}));
+    let posted=false,ack=null,stage='检查连接';
+    try{
+      await dbPutAll('chatMessages',rows);refresh(rows);
+      await desktop(s);check(s);
+      const attachments=[];
+      for(const m of rows)for(const im of m.images||[]){
+        stage='上传图片';attachments.push(await upload(s,im.dataUrl,attachments.length+1));
+      }
+      if(attachments.length){stage='检查连接';await desktop(s)}
+      check(s);
+      stage='提交消息';posted=true;
+      const body={text:payload(rows)};
+      if(attachments.length)body.attachments=attachments;
+      const r=await api(s,'send',body);
+      if(!Number.isSafeInteger(r.id)||r.id<1)throw Error('消息格式不匹配');
+      ack=r.id;receipts.add(ack);
+      for(const row of rows){delete row.ccState;row.relayId=ack}
+      await dbPutAll('chatMessages',rows);refresh(rows);
+    }catch(e){
+      if(ack){refresh(rows);toast('中继已收到，本机状态未保存，请勿重发');return}
+      const uncertain=posted&&!e.rejected;
+      const note=uncertain?'提交结果未确认，先去 Tidal 核对，请勿重复发送':
+        stage+'失败 · '+showError(e)+'，检查后点小飞机重试';
+      for(const row of rows){row.ccState=uncertain?'unknown':'local';row.ccError=note}
+      if(!uncertain)queue.unshift(...rows);
+      armed=false;
+      await dbPutAll('chatMessages',rows).catch(()=>toast('本机保存失败'));
+      refresh(rows);toast(note);
+      if(s===session&&e.message==='密钥未通过验证')stop();
+    }finally{posting=false;sync();schedule(0)}
+  }
+
+  // SSE only wakes up the cursor reader. The history cursor also covers gaps
+  // after a network change, and the key never travels in a query string.
+  async function listen(s){
+    if(!s?.ready||s!==session||s.stream||!active()||document.hidden)return;
+    const ac=s.stream=new AbortController();
+    try{
+      const r=await fetch('/relay/app/stream',{headers:{Authorization:'Bearer '+s.key,Accept:'text/event-stream'},
+        signal:ac.signal,mode:'same-origin',credentials:'omit',cache:'no-store',redirect:'error'});
+      if(!r.ok||!r.headers.get('content-type')?.includes('text/event-stream'))throw Error();
+      const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let line='';s.live=true;schedule(0);
+      while(!ac.signal.aborted){
+        const {value,done}=await reader.read();if(done||s!==session)break;
+        const lines=(line+value).split('\n');line=lines.pop();
+        for(const l of lines)if(l.startsWith('data:')){
+          const event=JSON.parse(l.slice(5));
+          if(event.type==='typing')hint(event.active);
+          else if(event.id)schedule(0);
+        }
+      }
+    }catch{}finally{
+      ac.abort();s.live=false;s.stream=null;
+      if(s===session){schedule(1000);setTimeout(()=>listen(s),6000)}
+    }
+  }
+  function hint(on){
+    clearTimeout(hintTimer);remoteTyping=!!on;
+    if(on)hintTimer=setTimeout(()=>hint(false),60000);
+    status(noteText);
+  }
+  // Persist all parts first. Animation never blocks subsequent messages.
+  function parts(t){
+    const out=[''];let fence='';
+    for(const line of t.split(/\r?\n/)){
+      const mark=line.trim().match(/^(`{3,}|~{3,})/);
+      if(mark){if(!fence)fence=mark[1][0];else if(fence===mark[1][0])fence=''}
+      if(!fence&&line.trim()==='<split>')out.push('');
+      else out[out.length-1]+=line+'\n';
+    }
+    return out.map(x=>x.trim()).filter(Boolean);
+  }
+  function finishDisplay(reveal){
+    clearTimeout(displayTimer);
+    if(reveal)for(const row of waiting)append(row);
+    waiting=[];status(noteText);
+  }
+  function tick(){
+    if(!active()||document.hidden)return finishDisplay(active());
+    append(waiting.shift());status(noteText);
+    if(waiting.length)displayTimer=setTimeout(tick,2000);
+  }
+  async function save(s,m){
+    const human=m.from==='human';
+    if(!human&&(m.from!=='ai'||m.kind!=='reply')||m.meta?.api_session)return;
+    if(human&&receipts.delete(m.id))return;
+    const content=String(m.text||'').trim()||(m.meta?.attachments?.length?'[请在 Tidal 查看附件]':'');
+    if(!content)return;
+    const timestamp=Date.parse(m.ts);
+    if(!Number.isFinite(timestamp))throw Error('消息格式不匹配');
+    const key='msg_'+timestamp+'_cc_'+String(m.id).padStart(16,'0');
+    const chunks=human?[content]:parts(content);
+    const rows=(chunks.length?chunks:[content]).map((text,i)=>({
+      id:key+(i?'_'+String(i).padStart(6,'0'):''),friendId:id,
+      timestamp:timestamp+i*2000,role:human?'user':'assistant',content:text,relayId:m.id,
+      ...(!human?{senderName:cfgName(s.cfg)}:{})
+    }));
+    const old=await dbGet('chatMessages',key);check(s);
+    if(!old)await dbPutAll('chatMessages',rows).catch(()=>{throw Error('本机保存失败')});
+    check(s);
+    if(!human)hint(false);
+    if(old)return;
+    if(!human&&active()&&!document.hidden&&Date.now()-timestamp<30000){
+      const start=!waiting.length;
+      waiting.push(...rows);if(start)tick();
+    }else for(const row of rows)append(row);
+  }
+  plane.addEventListener('pointerdown',e=>{
+    if(active()&&document.activeElement===ta&&(ta.value.trim()||files()))e.preventDefault();
+  });
+  byId('cc-cancel').onclick=cancelEdit;
+  byId('cc-call').onclick=()=>toast('语音通话暂未开放');
+  byId('cc-voice').onclick=()=>toast('语音消息暂未开放');
+  plus.addEventListener('click',e=>{
+    if(!is(_activeCfg))return;
+    e.stopImmediatePropagation();ta.blur();
+    if(byId('cv-kao')?.classList.contains('on'))byId('cv-kao').click();
+    drawer(tools.hidden);
+  },true);
+  for(const [button,picker] of [['cc-pick','cc-album'],['cc-take','cc-camera']]){
+    const input=byId(picker);
+    byId(button).onclick=()=>{if(!reading){input.value='';input.click()}};
+    input.onchange=async()=>{
+      const seq=_convSeq,list=Array.from(input.files||[]);
+      if(!active()||!list.length||reading)return;
+      reading=true;drawer(false);
+      try{
+        for(const file of list){
+          if(_pendImgs.length>=_IB_IMG_MAX){toast('每条最多 '+_IB_IMG_MAX+' 张');break}
+          try{
+            const img=await compressImg(file,1440,.82);
+            if(!active()||_convSeq!==seq)break;
+            if(!img.startsWith('data:image/jpeg;base64,'))throw Error();
+            _pendImgs.push(img);
+          }catch{toast('图片读取失败，请换一张试试')}
+        }
+      }finally{reading=false;input.value='';drawAttach();sync()}
+    };
+  }
+  ta.addEventListener('focus',()=>{if(active())drawer(false)});
+  ta.addEventListener('compositionstart',()=>{composing=true;sync()});
+  ta.addEventListener('compositionend',()=>{composing=false;sync()});
+  for(const event of ['blur','input'])ta.addEventListener(event,sync);
+  document.addEventListener('pointerdown',e=>{
+    if(!is(_activeCfg))return;
+    held=true;clearTimeout(alarm);
+    if(!menu.contains(e.target))menu.hidden=true;
+    if(!tools.hidden&&!tools.contains(e.target)&&!plus.contains(e.target))drawer(false);
+    if(e.target.closest?.('#cv-msgs')&&document.activeElement===ta)ta.blur();
+  },true);
+  for(const event of ['pointerup','pointercancel'])document.addEventListener(event,()=>{
+    if(held){held=false;setTimeout(sync,0)}
+  },true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)closeMenu()});
+  byId('cv-msgs').addEventListener('scroll',()=>{if(!menu.hidden)closeMenu()},{passive:true});
+  byId('cv-back').addEventListener('click',()=>{if(is(_activeCfg))leave()},true);
+  byId('cv-quote-x').addEventListener('click',()=>setTimeout(sync,0));
+  // Attachment removal and the original IB emoji selector can change without an input event.
+  const observer=new MutationObserver(()=>{if(is(_activeCfg))sync()});
+  observer.observe(byId('cv-attach-strip'),{childList:true});
+  observer.observe(byId('cv-quote-bar'),{attributes:true,attributeFilter:['class']});
+  function ready(){
+    if(!active())return;
+    const kao=byId('cv-kao');if(kao)observer.observe(kao,{attributes:true,attributeFilter:['class']});
+    sync();listen(session);schedule(0);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){held=false;session?.stream?.abort();finishDisplay(active());clearTimeout(alarm)}
+    else ready();
+  });
+  return {is,view,settings,send,paint,actions,ready,enter};
 })();
 
 async function sendMsg(){
