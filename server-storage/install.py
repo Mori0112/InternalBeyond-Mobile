@@ -87,6 +87,7 @@ def main():
     os.chown(config, account.pw_uid, account.pw_gid)
     dest = Path('/opt/ib-storage')
     dest.mkdir(parents=True, exist_ok=True)
+    dest.chmod(0o755)
     for name in ['server.py', 'backup.py']:
         shutil.copy2(here / name, dest / name)
         (dest / name).chmod(0o644)
