@@ -1,0 +1,6 @@
+{
+  "name": "ib-server-storage-tests",
+  "private": true,
+  "scripts": {"test": "python3 -m unittest discover -s . -p test_server.py && node test_client.cjs"},
+  "devDependencies": {"fake-indexeddb": "6.2.4"}
+}
