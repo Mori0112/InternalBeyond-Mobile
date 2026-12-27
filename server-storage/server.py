@@ -195,7 +195,7 @@ class Handler(BaseHTTPRequestHandler):
         if origin and origin != self.server.origin:
             self.respond(403, {'error': 'origin rejected'})
             return False
-        if not hmac.compare_digest(self.headers.get('Authorization', ''), 'Bearer ' + self.server.token):
+        if not hmac.compare_digest(self.headers.get('Authorization', '').encode('utf-8'), ('Bearer ' + self.server.token).encode('utf-8')):
             self.respond(401, {'error': 'authorization required'})
             return False
         return True
