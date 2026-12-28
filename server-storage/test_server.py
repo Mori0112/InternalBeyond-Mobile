@@ -56,8 +56,8 @@ class StorageTests(unittest.TestCase):
             self.store.commit(0, 'coverage-operation-001', broken)
         for i in range(25):
             self.put('history-operation-' + str(i), i)
-        self.assertEqual(len(self.store.history()), 20)
-        self.assertEqual(self.store.snapshot(6)['revision'], 6)
+        self.assertEqual(len(self.store.history()), 10)
+        self.assertEqual(self.store.snapshot(16)['revision'], 16)
         self.assertIsNone(self.store.snapshot(1))
 
     def test_consistent_backup_and_gc(self):
@@ -81,6 +81,20 @@ class StorageTests(unittest.TestCase):
         for bad in ['', config + config]:
             with self.assertRaises(ValueError):
                 add_nginx_location(bad)
+
+    def test_daily_backups_retain_latest_ten(self):
+        from unittest.mock import patch
+        import backup
+        root = Path(self.tmp.name) / 'backups'
+        root.mkdir()
+        for i in range(14):
+            (root / ('20000101-%06d.sqlite3' % i)).write_bytes(b'old-backup')
+        with patch('sys.argv', ['backup.py', '--data', self.tmp.name]):
+            backup.main()
+        kept = sorted(root.glob('*.sqlite3'))
+        self.assertEqual(len(kept), 10)
+        self.assertEqual(kept[0].name, '20000101-000005.sqlite3')
+        self.assertNotEqual(kept[-1].read_bytes(), b'old-backup')
 
     def test_http_auth_origin_and_commit(self):
         key = 'test-only-not-a-real-key-' * 3
@@ -108,3 +122,4 @@ class StorageTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
