@@ -172,12 +172,14 @@ async function manager(){
  if(auth)el('connect').click();
 }
 async function adapter(){
+ const anchor=document.getElementById('btn-chatimp')||document.getElementById('btn-export');
  chip=document.createElement('button');chip.type='button';chip.id='ib-storage-state';chip.textContent=status;chip.title='服务器保存与恢复';
- chip.style.cssText='position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:10020;max-width:80vw;padding:6px 10px;border:1px solid #aab9ca;border-radius:14px;background:#edf3f9;color:#263b54;font:12px system-ui;box-shadow:0 2px 12px #0002';
- chip.onclick=()=>{location.href=new URL('server-storage.html',location.href).href};document.body.append(chip);
+ chip.className='btn wide';chip.style.cssText='margin-top:10px';
+ chip.onclick=()=>{location.href=new URL('server-storage.html',location.href).href};
  const manual=document.createElement('button');manual.type='button';manual.id='ib-storage-backup-now';manual.textContent='立即备份到服务器';
- manual.style.cssText=chip.style.cssText.replace('82px','118px');manual.title='直接上传本机数据，不下载导出文件';
- manual.onclick=async()=>{manual.disabled=true;try{if(!running)throw Error('请先在服务器管理页完成连接，并关闭其他 IB 页面');await backupNow()}catch(e){if(e.status)report(e);else show(e.message||'备份未完成')}finally{manual.disabled=false}};document.body.append(manual);
+ manual.className='btn wide';manual.style.cssText='margin-top:10px';manual.title='直接上传本机数据，不下载导出文件';
+ manual.onclick=async()=>{manual.disabled=true;try{if(!running)throw Error('请先在服务器管理页完成连接，并关闭其他 IB 页面');await backupNow()}catch(e){if(e.status)report(e);else show(e.message||'备份未完成')}finally{manual.disabled=false}};
+ if(anchor){const controls=document.createElement('div');controls.id='ib-storage-controls';controls.append(manual,chip);anchor.after(controls)}
  if(get('restoring')){show('恢复未完成 · 点此处理');location.replace(new URL('server-storage.html',location.href).href);return}
  if(!auth||get('paired')!=='1')return;
  if(!navigator.locks){show('此浏览器不支持自动服务器保存');return}
