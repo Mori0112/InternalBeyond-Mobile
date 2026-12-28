@@ -11,9 +11,9 @@ class Storage{
 }
 Object.assign(globalThis,{Storage,localStorage:new Storage(),window:globalThis,__IB_STORAGE_TEST__:true});
 let onConnect;
-let downloads=0;const mounted=[];
+let downloads=0;const mounted=[],dataControls=[];
 globalThis.addEventListener=()=>{};
-globalThis.document={addEventListener(){},hidden:false,body:{append(x){mounted.push(x)}},currentScript:{dataset:{}},getElementById(){return null},createElement(){return {click(){downloads++},style:{}}}};
+globalThis.document={addEventListener(){},hidden:false,body:{append(){throw Error('Backup controls must not float over chat')}},currentScript:{dataset:{}},getElementById(id){return id==='btn-chatimp'?{after(x){dataControls.push(x)}}:null},createElement(){return {click(){downloads++},append(...xs){mounted.push(...xs)},style:{}}}};
 globalThis.confirm=()=>true;
 const browserFetch=globalThis.fetch;
 let base='',loseAck=false,failFetch=false,bytesUploaded=0;
@@ -63,6 +63,8 @@ async function main(){
   Object.defineProperty(globalThis,'navigator',{value:{locks:{request(name,opt,cb){void cb({});return Promise.resolve()}}},configurable:true});
   await api.adapter();await new Promise(r=>setTimeout(r,30));
   const button=mounted.find(x=>x.id==='ib-storage-backup-now');assert(button);assert.equal(button.textContent,'立即备份到服务器');
+  assert.equal(dataControls.length,1);assert.equal(dataControls[0].id,'ib-storage-controls');assert.equal(button.className,'btn wide');
+  assert(mounted.find(x=>x.id==='ib-storage-state'));assert(!button.style.cssText.includes('fixed'));
   db=await dbOpen('InternalBeyondDB');t=db.transaction('chatMessages','readwrite');t.objectStore('chatMessages').put({id:'manual',text:'manual save'});await done(t);db.close();
   const beforeDownloads=downloads;await button.onclick();assert.equal(downloads,beforeDownloads);assert.equal(api.get('revision'),'3');assert.equal(button.disabled,false);
   await button.onclick();assert.equal(api.get('revision'),'3');
