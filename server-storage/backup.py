@@ -15,11 +15,12 @@ def main():
     store = Store(args.data)
     root = Path(args.data) / 'backups'
     store.backup(root / (time.strftime('%Y%m%d-%H%M%S', time.gmtime()) + '.sqlite3'))
-    # Retain fourteen successful daily backups, never remove the newest one.
-    for old in sorted(root.glob('*.sqlite3'), reverse=True)[14:]:
+    # Retain ten successful daily backups, never remove the newest one.
+    for old in sorted(root.glob('*.sqlite3'), reverse=True)[10:]:
         old.unlink()
     store.gc()
 
 
 if __name__ == '__main__':
     main()
+
