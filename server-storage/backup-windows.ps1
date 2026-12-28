@@ -36,9 +36,7 @@ with p.open('rb') as f:
         h.update(block)
 print(json.dumps(dict(name=p.name, size=p.stat().st_size, sha256=h.hexdigest(), revision=revision)))
 '@
-    $encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($python))
-    $command = "python3 -c 'import base64;exec(base64.b64decode(""$encoded""))'"
-    $raw = & $ssh @options $Server $command
+    $raw = $python | & $ssh @options $Server 'python3 -'
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect the VPS backup. Existing local copies were kept.' }
     $meta = ($raw -join "`n") | ConvertFrom-Json
     if ($meta.name -notmatch '^\d{8}-\d{6}\.sqlite3$' -or $meta.sha256 -notmatch '^[a-f0-9]{64}$' -or [long]$meta.size -le 0 -or [long]$meta.revision -lt 1) {
