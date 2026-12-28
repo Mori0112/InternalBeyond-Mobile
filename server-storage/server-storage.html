@@ -10,10 +10,11 @@
 <p id="sync-status" role="status">正在准备…</p>
 <p>请先关闭其他 IB 页面。首次迁移在存有完整数据的手机上操作，服务器不会自动覆盖本机。</p>
 <section><label for="key">服务器连接密钥</label><input id="key" type="password" autocomplete="off" spellcheck="false"><small>密钥保存在当前浏览器中，不进入上传数据。清除网站数据后需要重新输入。</small><button id="connect">连接服务器</button><button id="forget">退出连接</button></section>
-<section id="choices" hidden><p id="server-info"></p><button id="upload">将本机完整数据保存到服务器</button><small>此操作先下载本机备份，再保存新版本。多设备有冲突时，由你选择哪一份为准；本版不会自动合并。</small>
+<section id="choices" hidden><p id="server-info"></p><button id="backup-now">立即备份到服务器</button><small>首次上传或恢复完成后可用。直接上传，有变化时新增服务器版本，不下载导出文件。</small><button id="upload">首次上传／处理版本冲突</button><small>此操作先下载本机备份，再保存新版本。多设备有冲突时，由你选择哪一份为准；本版不会自动合并。</small>
 <label for="versions">恢复版本</label><select id="versions"></select><button id="restore">用所选服务器版本恢复本机</button><small>恢复包含聊天、设置及数据库中的图片音频。会替换本机 IB 数据；先确认恢复前备份文件已经下载。</small></section>
 <section><button id="export">下载完整本机备份</button><label for="import">从这套存储功能导出的备份恢复</label><input id="import" type="file" accept=".json,application/json"><small>原生 IB 导出的备份，请仍在 IB 的 Data 页面导入。恢复失败时留在本页重新恢复，不要继续进入聊天。</small></section>
-<p>连接并完成首次上传或恢复后，聊天页会自动保存变更，默认每半小时保存有更改的数据，也可以在聊天页点击待保存状态立即保存。关闭页面、断网或系统后台限制可能延迟保存，请以“已存服务器”为准。</p>
+<p>连接并完成首次上传或恢复后，聊天页会自动保存变更，默认每六小时保存有更改的数据，也可以点击“立即备份到服务器”直接保存。关闭页面、断网或系统后台限制可能延迟保存，请以“已存服务器”为准。</p>
 <p>完整快照上限 512 MiB（包含附件编码后的体积）。网络歌曲、外部链接和不在本机数据库中的文件不属于快照。连接密钥、外观和 API 凭据需要妥善保管，服务器数据库及备份也包含私密内容。</p>
 <p><a href="./">返回 IB 聊天</a></p>
 </main></body></html>
+
