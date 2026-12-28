@@ -130,8 +130,8 @@ class Store:
                     raise ValueError('missing chunk or size mismatch')
             cur = db.execute('INSERT INTO snapshots(operation,manifest,created) VALUES(?,?,?)', (operation, body, int(time.time())))
             rev = cur.lastrowid
-            # Retain twenty complete versions. A daily SQLite backup adds a separate recovery point.
-            db.execute('DELETE FROM snapshots WHERE revision NOT IN (SELECT revision FROM snapshots ORDER BY revision DESC LIMIT 20)')
+            # Retain ten complete versions. A daily SQLite backup adds a separate recovery point.
+            db.execute('DELETE FROM snapshots WHERE revision NOT IN (SELECT revision FROM snapshots ORDER BY revision DESC LIMIT 10)')
         return {'revision': rev}
 
     def snapshot(self, rev=None):
@@ -296,3 +296,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

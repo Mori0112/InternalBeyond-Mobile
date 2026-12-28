@@ -1,7 +1,7 @@
 /* IB server storage v1. Single active browser, whole-version CAS, no model calls. */
 (function () {
 'use strict';
-const PREFIX='ib_server_', API='/ib-data', CHUNK=2*1024*1024;
+const PREFIX='ib_server_', API='/ib-data', CHUNK=2*1024*1024, SAVE_INTERVAL=6*60*60*1000;
 const KNOWN=['InternalBeyondDB','IB_LibCache','IB_SndVoice','IB_Gallery','IB_Media','IB_GardenBake'];
 const manage=document.currentScript?.dataset.manager==='1';
 const nativeTx=IDBDatabase.prototype.transaction;
@@ -11,13 +11,13 @@ const set=(k,v)=>nativeSet.call(localStorage,PREFIX+k,String(v));
 const del=k=>nativeRemove.call(localStorage,PREFIX+k);
 const ownDB=n=>n==='InternalBeyondDB'||n.startsWith('IB_');
 const ownKey=k=>/^(?:ib_|ib\.|ibf_|gd16-)/.test(k)&&!k.startsWith(PREFIX);
-let epoch=0, dirty=true, saving=false, paused=false, timer=null, lastSave=0, auth=get('key')||'', running=false;
+let epoch=0, dirty=true, saving=false, paused=false, timer=null, lastSave=Number(get('saved'))||Date.now(), auth=get('key')||'', running=false;
 const test=globalThis.__IB_STORAGE_TEST__;
 let status='仅本机保存', chip=null;
 function show(s){status=s;if(chip)chip.textContent=s;const e=document.getElementById('sync-status');if(e)e.textContent=s}
 function changed(){epoch++;dirty=true;if(running&&!paused){show('有更改待存服务器');schedule()}}
-function schedule(){clearTimeout(timer);timer=setTimeout(()=>save().catch(report),Math.max(5000,30000-(Date.now()-lastSave)))}
-function report(e){if(e.status===409){paused=true;show('设备数据有冲突 · 点此处理')}else if(e.status===401){paused=true;show('服务器登录已失效')}else show('服务器未保存 · 点此重试');if(running&&!paused){clearTimeout(timer);timer=setTimeout(()=>save().catch(report),30000)}}
+function schedule(){clearTimeout(timer);timer=setTimeout(()=>{if(running&&!paused&&!document.hidden&&dirty)save().catch(report)},Math.max(1000,SAVE_INTERVAL-(Date.now()-lastSave)))}
+function report(e){if(e.status===409){paused=true;show('设备数据有冲突 · 点此处理')}else if(e.status===401){paused=true;show('服务器登录已失效')}else show('服务器未保存 · 点此重试');if(running&&!paused){clearTimeout(timer);timer=setTimeout(()=>schedule(),60000)}}
 function request(req){return new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})}
 function txDone(t){return new Promise((ok,no)=>{t.addEventListener('complete',ok,{once:true});t.addEventListener('abort',()=>no(t.error||Error('事务中断')),{once:true});t.addEventListener('error',()=>no(t.error||Error('事务错误')),{once:true})})}
 const bytes=s=>new TextEncoder().encode(s);
@@ -92,7 +92,7 @@ async function save(){
   show('正在保存服务器…');await pending();
   let snap;for(let i=0;i<3;i++){snap=await capture();if(epoch===snap.epoch)break;snap=null}if(!snap)throw Error('本机正在持续写入，稍后重试');const prior=get('manifest');
   const head=await api('/head');const base=Number(get('revision')||0);
-  if(head.revision!==base){const e=Error('conflict');e.status=409;throw e}
+  if(head.revision!==base){const e=Error('服务器已有更新，请先处理版本冲突');e.status=409;throw e}
   if(prior!==JSON.stringify(snap.manifest)){
    const missing=(await api('/missing','POST',{hashes:Array.from(snap.chunks.keys())})).missing;
    for(const h of missing)await api('/chunks/'+h,'PUT',snap.chunks.get(h),true);
@@ -104,6 +104,14 @@ async function save(){
   show(dirty?'有更改待存服务器':'已存服务器 '+new Date(lastSave).toLocaleTimeString('zh-CN',{hour12:false}));
   if(dirty)schedule();
  }finally{saving=false}
+}
+async function backupNow(){
+ if(!auth||get('paired')!=='1')throw Error('请先连接服务器并完成首次上传或恢复');
+ if(get('restoring'))throw Error('请先完成上次恢复');
+ if(paused)throw Error('请先处理服务器连接或版本冲突');
+ if(saving)throw Error('已有备份正在上传，请等待完成');
+ const wasRunning=running;clearTimeout(timer);running=true;
+ try{await save()}finally{running=wasRunning}
 }
 async function unpack(snap,fetchChunk){
  const contents=new Map();
@@ -156,6 +164,7 @@ async function manager(){
  el('import').onchange=()=>action(async()=>{const f=el('import').files[0];if(!f)return;const archive=JSON.parse(await f.text());await exclusive(()=>restore(null,archive))});
  el('export').onclick=()=>action(()=>exclusive(exportLocal));
  el('upload').onclick=()=>action(()=>exclusive(async()=>{const h=await api('/head');if(h.revision&&!confirm('将把本机完整数据保存为服务器的新版本。请确认这是你要保留的那台设备。已有服务器版本会留在版本历史中。'))return;await exportLocal();set('revision',h.revision);set('paired','1');del('manifest');del('pending');paused=false;running=true;try{await save()}finally{running=false}}));
+ el('backup-now').onclick=()=>action(()=>exclusive(backupNow));
  el('restore').onclick=()=>action(()=>exclusive(()=>restore(Number(el('versions').value)||undefined)));
  el('forget').onclick=()=>{del('key');auth='';el('key').value='';show('已退出此设备的服务器连接')};
  if(get('restoring'))show('上次恢复未完成，请重新恢复，完成前不要打开聊天');
@@ -163,9 +172,14 @@ async function manager(){
  if(auth)el('connect').click();
 }
 async function adapter(){
+ const anchor=document.getElementById('btn-chatimp')||document.getElementById('btn-export');
  chip=document.createElement('button');chip.type='button';chip.id='ib-storage-state';chip.textContent=status;chip.title='服务器保存与恢复';
- chip.style.cssText='position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:10020;max-width:80vw;padding:6px 10px;border:1px solid #aab9ca;border-radius:14px;background:#edf3f9;color:#263b54;font:12px system-ui;box-shadow:0 2px 12px #0002';
- chip.onclick=()=>{if(running&&dirty&&!paused){save().catch(report)}else location.href=new URL('server-storage.html',location.href).href};document.body.append(chip);
+ chip.className='btn wide';chip.style.cssText='margin-top:10px';
+ chip.onclick=()=>{location.href=new URL('server-storage.html',location.href).href};
+ const manual=document.createElement('button');manual.type='button';manual.id='ib-storage-backup-now';manual.textContent='立即备份到服务器';
+ manual.className='btn wide';manual.style.cssText='margin-top:10px';manual.title='直接上传本机数据，不下载导出文件';
+ manual.onclick=async()=>{manual.disabled=true;try{if(!running)throw Error('请先在服务器管理页完成连接，并关闭其他 IB 页面');await backupNow()}catch(e){if(e.status)report(e);else show(e.message||'备份未完成')}finally{manual.disabled=false}};
+ if(anchor){const controls=document.createElement('div');controls.id='ib-storage-controls';controls.append(manual,chip);anchor.after(controls)}
  if(get('restoring')){show('恢复未完成 · 点此处理');location.replace(new URL('server-storage.html',location.href).href);return}
  if(!auth||get('paired')!=='1')return;
  if(!navigator.locks){show('此浏览器不支持自动服务器保存');return}
@@ -175,12 +189,13 @@ async function adapter(){
   try{await pending();const h=await api('/head');if(h.revision!==Number(get('revision')||0)){paused=true;show('服务器有更新 · 点此恢复');return}schedule()}catch(e){report(e)}
   await new Promise(()=>{});
  }).catch(report);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running&&!paused){save().catch(report)}});
- window.addEventListener('online',()=>{if(running&&!paused)save().catch(report)});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running&&!paused){schedule()}});
+ window.addEventListener('online',()=>{if(running&&!paused)schedule()});
  window.addEventListener('beforeunload',e=>{if(running&&dirty){e.preventDefault();e.returnValue=''}});
- setInterval(()=>{if(running&&!paused&&!document.hidden&&(dirty||Date.now()-lastSave>120000))save().catch(report)},30000);
+ setInterval(()=>{if(running&&!paused&&!document.hidden&&dirty&&Date.now()-lastSave>=SAVE_INTERVAL)save().catch(report)},30000);
 }
-if(test){globalThis.IBStorageTest={encode,decode,hash,capture,readSnapshot,save,restore,ownKey,ownDB,set,get,api,observe,config(x){auth=x.key||auth;running=true;paused=false},get state(){return {dirty,paused,status}}};return}
+if(test){globalThis.IBStorageTest={encode,decode,hash,capture,readSnapshot,save,backupNow,adapter,restore,ownKey,ownDB,set,get,api,observe,config(x){auth=x.key||auth;running=true;paused=false},get state(){return {dirty,paused,status}}};return}
 if(!manage)observe();
 window.addEventListener('DOMContentLoaded',()=>{(manage?manager():adapter()).catch(e=>show(e.message))},{once:true});
 })();
+
